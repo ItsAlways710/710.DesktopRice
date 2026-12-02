@@ -167,7 +167,7 @@ inside them (`; ====` banners), reading the parts in place (`ReadScriptText`, `k
 | `komorebi.ahk` | `Komorebic`, `QueryKomorebic`, `LaunchOnCursorMonitor`, `CloseWindow`, `RedrawApp`, `EndGpuHelpers` |
 | `komorebi-keys.ahk` | The window, focus, move, stack, resize, workspace and monitor hotkeys |
 | `screen-move.ahk` | A window moved to another screen (SUPER+Shift+,/., SUPER+Ctrl+,/., SUPER+Alt+Shift+,/., a SUPER+drag drop, a new window `LaunchOnCursorMonitor` places): `MoveToScreen` makes the move, and 500 ms later komorebi lays every screen out again, keeping each tile's size, so a window that landed on other scaling fits its tile (`RetileKeepSizes`; `KomorebiSend` talks to komorebi's socket) |
-| `window-drag.ahk` | SUPER+left-drag moves a window (dropped on a tile, it swaps with it; on another screen, it moves there) and SUPER+right-drag resizes it: `WindowDrag`, `DragMove`, `DragKomorebiScreenAt`, `DragResize` |
+| `window-drag.ahk` | SUPER+left-drag moves a window (dropped on a tile, it swaps with it; on another screen, it moves there) and SUPER+right-drag resizes it, the window following the edge as you drag (a tile is komorebi's to settle on release; `DragLaidOut` reads which windows are tiles): `WindowDrag`, `DragMove`, `DragKomorebiScreenAt`, `DragResize`, `DragLaidOut` |
 | `sharex.ahk` | `Sharex()` and the capture hotkeys |
 | `apps.ahk` | App launchers: browser, Explorer, web apps, Obsidian, Claude |
 | `palette.ahk` | `PalOpen` and the themed popup every menu uses |

@@ -25,9 +25,9 @@ MoveToScreen(cmd) {
     SetTimer(RetileKeepSizes, -500)
 }
 
-RetileKeepSizes() {
+RetileKeepSizes(after := 'a move to another screen') {
     if (err := KomorebiSend('{"type":"RetileWithResizeDimensions"}'))
-        DisplayLogLine('a move to another screen: no retile -- ' err)
+        DisplayLogLine(after ': no retile -- ' err)
 }
 
 ; One message to komorebi, sent the way komorebic sends it (komorebi-client's send_message, 0.1.41):

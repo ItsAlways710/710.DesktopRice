@@ -21,6 +21,10 @@
 ;    input under wine, 2026-10-16). Without them AHK swallows that orphan itself. The release
 ;    comes from the button's physical state (6418583's own way), with ddd0c4e's 30-second cap
 ;    kept in case a release is ever missed.
+;  - Later (2026-12-02): 32a9600's second half as it is -- a window that closed during the focus wait
+;    means waiting out the press, not AutoHotkey's error dialog from WinGetPos; d200be5's replayed
+;    click for a lost Win release, reshaped: with no pass-through button-ups, its release is replayed
+;    too (WindowDrag); and 7ecfd4d's live resize preview, reshaped (DragResize).
 ; Everything goes through komorebic: AHK swallows the click, so neither Windows' own move/size
 ; loop nor komorebi's drag handling ever sees the button held. On its own screen a drop swaps
 ; with the neighbour in the direction of the tile it landed on (komorebic's `move`); dropped on
@@ -29,18 +33,36 @@
 #RButton::WindowDrag(false)                      ; resize the window from the nearest edge or corner
 
 WindowDrag(move, held := 0) {
-    CoordMode('Mouse', 'Screen')
-    MouseGetPos(&x, &y, &under)
-    hwnd := DllCall('user32\GetAncestor', 'ptr', under, 'uint', 2, 'ptr')   ; GA_ROOT: its top-level window
     btn := move ? 'LButton' : 'RButton'
     t0 := A_TickCount
     held := held || (() => GetKeyState(btn, 'P') && A_TickCount - t0 < 30000)
+    ; Neither Win key down on the keyboard: AutoHotkey missed a Win release -- it can, while an elevated
+    ; or anti-cheat window has focus -- and took a plain click for SUPER+click (winarchy d200be5). Win
+    ; goes up, and the app gets its click after all: the press now, the release once the button really
+    ; comes up. AutoHotkey swallows that release itself (its press set off this hotkey, and nothing here
+    ; passes button-ups through: see above), so it's sent here; until then the app sees the button held,
+    ; as it would.
+    if !GetKeyState('LWin', 'P') && !GetKeyState('RWin', 'P') {
+        Send('{Blind}{LWin up}{RWin up}{' btn ' down}')
+        while held()
+            Sleep(10)
+        Send('{Blind}{' btn ' up}')
+        return
+    }
+    CoordMode('Mouse', 'Screen')
+    MouseGetPos(&x, &y, &under)
+    hwnd := DllCall('user32\GetAncestor', 'ptr', under, 'uint', 2, 'ptr')   ; GA_ROOT: its top-level window
     if !hwnd || !DragTarget(hwnd) || WinGetMinMax(hwnd) = 1 {   ; nothing to drag, or maximized: just wait out the press
         while held()
             Sleep(10)
         return
     }
     try WinActivate(hwnd), WinWaitActive(hwnd, , 0.5)            ; komorebic acts on the focused window
+    if !WinExist(hwnd) {                                          ; it closed during that wait: wait out the press (winarchy 32a9600)
+        while held()
+            Sleep(10)
+        return
+    }
     move ? DragMove(hwnd, x, y, held) : DragResize(hwnd, x, y, held)
 }
 
@@ -121,26 +143,69 @@ DragKomorebiScreenAt(x, y) {
 }
 
 ; Grab a third of the window: a corner moves both of its edges, the middle of a side moves that
-; side, the very middle moves the right and bottom edges. komorebi moves the shared edge by half
-; the delta, hence the * 2; the delta goes back to komorebi's default (50, base.json sets none),
-; which SUPER+= / SUPER+- use, even if a step fails.
+; side, the very middle moves the right and bottom edges. The window follows the grabbed edge as you
+; drag (winarchy 7ecfd4d's preview, reshaped: the far edge stays put once the window is at its
+; smallest, 200 x 150). On release, a window komorebi lays out is komorebi's to settle: for a tile,
+; each axis dragged 20 px or more becomes a resize-edge (komorebi moves the shared edge by half the
+; delta, hence the * 2; the delta goes back to komorebi's default 50, which SUPER+= / SUPER+- use, even
+; if a step fails); then komorebi lays the screens out again, keeping tile sizes (RetileKeepSizes,
+; screen-move.ahk), which also puts back whatever it didn't take: a smaller drag, an edge with no
+; neighbour, a monocle window. A window komorebi doesn't lay out keeps the size it was dragged to
+; (his call, 2026-12-02): komorebi's resize-edge would resize a floating one again its own way (by
+; four times the drag on the right or bottom, and only moving it from the left or top), and for one
+; it ignores it would resize whichever tile it last had focused.
 DragResize(hwnd, x0, y0, held) {
     WinGetPos(&wx, &wy, &ww, &wh, hwnd)
     col := Min(Max((x0 - wx) * 3 // ww, 0), 2), row := Min(Max((y0 - wy) * 3 // wh, 0), 2)
-    while held()
-        Sleep(10)
-    MouseGetPos(&x, &y)
-    dx := x - x0, dy := y - y0
-    K := (cmd) => RunWait('"' KomorebicExe '" ' cmd, , 'Hide')
+    fixedW := col = 1 && row != 1, fixedH := row = 1 && col != 1    ; the middle of a side moves only that side
+    DllCall('winmm\timeBeginPeriod', 'uint', 1)   ; Sleep(1) otherwise rounds up to ~15 ms
     try {
-        for axis in [[dx, col = 0 ? 'left' : 'right', col = 1 && row != 1], [dy, row = 0 ? 'up' : 'down', row = 1 && col != 1]] {
-            d := axis[1], edge := axis[2]
-            if axis[3] || Abs(d) < 20
-                continue
-            grows := (edge = 'left' || edge = 'up') ? d < 0 : d > 0
-            K('resize-delta ' Abs(d) * 2)
-            K('resize-edge ' edge (grows ? ' increase' : ' decrease'))
+        px := x0, py := y0
+        while held() {
+            MouseGetPos(&x, &y)
+            if (x != px || y != py) {
+                px := x, py := y
+                nw := fixedW ? ww : Max(col = 0 ? ww - (x - x0) : ww + (x - x0), 200)
+                nh := fixedH ? wh : Max(row = 0 ? wh - (y - y0) : wh + (y - y0), 150)
+                DllCall('user32\SetWindowPos', 'ptr', hwnd, 'ptr', 0, 'int', col = 0 ? wx + ww - nw : wx
+                    , 'int', row = 0 ? wy + wh - nh : wy, 'int', nw, 'int', nh, 'uint', 0x14)   ; NOZORDER | NOACTIVATE
+            }
+            Sleep(1)
         }
     } finally
-        K('resize-delta 50')
+        DllCall('winmm\timeEndPeriod', 'uint', 1)
+    if !(kind := DragLaidOut(hwnd))
+        return                                     ; floating, or ignored: it keeps the size it was dragged to
+    if (kind = 'tile') {
+        MouseGetPos(&x, &y)
+        dx := x - x0, dy := y - y0
+        K := (cmd) => RunWait('"' KomorebicExe '" ' cmd, , 'Hide')
+        try {
+            for axis in [[dx, col = 0 ? 'left' : 'right', fixedW], [dy, row = 0 ? 'up' : 'down', fixedH]] {
+                d := axis[1], edge := axis[2]
+                if axis[3] || Abs(d) < 20
+                    continue
+                grows := (edge = 'left' || edge = 'up') ? d < 0 : d > 0
+                K('resize-delta ' Abs(d) * 2)
+                K('resize-edge ' edge (grows ? ' increase' : ' decrease'))
+            }
+        } finally
+            K('resize-delta 50')
+    }
+    RetileKeepSizes('a SUPER+right-drag')
+}
+
+; How komorebi holds a window, from its state: 'tile' (in a workspace's containers, stacked or not),
+; 'monocle', or '' -- floating, or not in its state at all (a window it ignores, or komorebi not
+; answering). The workspace list nearest before the window's "hwnd" is the one it's in; a title can't
+; fake one, a quote inside a JSON string being always escaped.
+DragLaidOut(hwnd) {
+    state := QueryKomorebic('state')
+    if !(p := RegExMatch(state, '"hwnd":\s*' hwnd '\b'))
+        return ''
+    head := SubStr(state, 1, p), at := 0, list := ''
+    for k in ['containers', 'monocle_container', 'maximized_window', 'floating_windows']
+        if (i := InStr(head, '"' k '":', true, -1)) > at
+            at := i, list := k
+    return list = 'containers' ? 'tile' : list = 'monocle_container' ? 'monocle' : ''
 }
