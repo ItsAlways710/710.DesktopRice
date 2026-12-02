@@ -3,10 +3,7 @@
 # Never commit this; it's regenerated after every clone/pull.
 /config/komorebi/komorebi.json
 
-# YASB runtime-generated files — never commit, regenerated on every launch.
-# yasb_colors.css is auto-written by YASB's SystemColorsService (system_colors: true)
-# from live Windows accent colors; yasb.log is just the app's own log output.
-/config/yasb/yasb_colors.css
+# YASB's own log -- never commit, written on every launch.
 /config/yasb/yasb.log
 
 # wallust binary — downloaded by tools/install-wallust.ps1 from its pinned
