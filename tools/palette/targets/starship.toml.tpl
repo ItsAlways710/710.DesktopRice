@@ -37,6 +37,8 @@ format = "[$symbol$branch]($style) "
 [git_status]
 style = "{{status}}"
 format = "([$all_status$ahead_behind]($style) )"
+# winarchy ffce8d9: no look inside submodules for changes, on every prompt in a repo that has them.
+ignore_submodules = true
 
 [git_state]
 style = "bold {{error}}"
