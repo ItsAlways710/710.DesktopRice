@@ -168,8 +168,6 @@ RestartRetired(*) {
         msg := 'Restarted ' JoinNames(restarted) ' -- ' (many ? 'their old start-up tasks may have started them.' : 'its old start-up task may have started it.')
     if stuck.Length
         msg .= (msg != '' ? '`n' : '') "Couldn't restart " JoinNames(stuck) ' -- 710sRice restart, or sign out and in.'
-    if (which & 1)
-        msg .= '`nAn app with an extra title bar: SUPER+Ctrl+C.'
     TrayTip(msg, '710sRice')
 }
 

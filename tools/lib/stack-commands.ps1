@@ -143,7 +143,6 @@ function Invoke-RiceReloadBar {
             } else {
                 Step-Ok "Bar restarted$(if ($apps.AhkStarted) { ' (710.ahk wasn''t running -- started it too)' })"
             }
-            Step-Info 'Chrome, the Claude app and other Chromium apps can pick up an extra title bar when the bar restarts -- focus the app and press SUPER+Ctrl+C to redraw it.'
         }
         3 { Step-Warn 'komorebi is paused -- unpause it first (SUPER+P). A bar started during a pause never connects to komorebi.' }
         default {
@@ -179,7 +178,4 @@ function Invoke-RiceRestart {
         Step-Warn "Still running after 10 s: $($left -join ', ') -- starting the rest; $(if ($left.Count -eq 1) { 'it keeps' } else { 'those keep' }) running as before (not restarted)."
     }
     Invoke-RiceScript 'scripts\Start-All.ps1'
-    if ($script:RiceExit -eq 0) {
-        Step-Info 'Chrome, the Claude app and other Chromium apps can pick up an extra title bar when the bar restarts -- focus the app and press SUPER+Ctrl+C to redraw it.'
-    }
 }

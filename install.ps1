@@ -195,7 +195,7 @@ if ($OnlyRun) { Step-Info "Running only: $($RunSteps -join ', ')" }
 # settings saved first, right here, before any step (no copy, no switch: a plain run, failed at
 # its end); the stack stopped before the windows step changes them, started again at the end.
 $WasFullTime = try { [bool](Test-FullTimeMachine) } catch { $false }
-$StackRestarted = $NotSwitched = $false
+$NotSwitched = $false
 if ($Activate -and -not $WasFullTime -and -not (Save-FullTimeSettingsOnActivate)) { $NotSwitched = $true; $Activate = $false; $RunSteps = @($RunSteps | Where-Object { $_ -ne 'windows' }) }
 
 $Steps = [ordered]@{}
@@ -224,9 +224,8 @@ $Steps['tasks']    = { Install-TasksStep -Activate $Activate -OnlyRun $OnlyRun -
 
 $Steps['windows'] = {
     # --- 11b. Windows settings: taskbar, hardening, Startup delay (full-time machines) ---
-    # (tools\lib\fulltime.ps1). It says when it stopped the stack: the start-now block below
-    # starts it again.
-    if (Install-FullTimeWindowsSettings -OnlyRun $OnlyRun -Activate $Activate -WasFullTime $WasFullTime) { $StackRestarted = $true }
+    # (tools\lib\fulltime.ps1). When it stops the stack, the start-now block below starts it again.
+    $null = Install-FullTimeWindowsSettings -OnlyRun $OnlyRun -Activate $Activate -WasFullTime $WasFullTime
 }
 
 function Invoke-ComponentStep {
@@ -261,9 +260,6 @@ foreach ($step in $RunSteps) {
 # starts the stack the same way).
 if ($Activate -and -not $OnlyRun) {
     Start-StackFromTasks
-    if ($StackRestarted) {
-        Step-Info 'Chrome, the Claude app and other Chromium apps can pick up an extra title bar when the bar restarts -- focus the app and press SUPER+Ctrl+C to redraw it.'
-    }
 }
 
 # --- Done -----------------------------------------------------------------------------

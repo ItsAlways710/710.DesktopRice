@@ -165,7 +165,6 @@ function Invoke-RiceActivate {
     # 5. Everything started, through the tasks.
     Write-Host "`n-- Start --" -ForegroundColor Cyan
     Start-StackFromTasks
-    Step-Info 'Chrome, the Claude app and other Chromium apps can pick up an extra title bar when the bar restarts -- focus the app and press SUPER+Ctrl+C to redraw it.'
     Write-RiceModeLines
 }
 

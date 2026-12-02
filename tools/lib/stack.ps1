@@ -252,7 +252,6 @@ function Request-RetiredAppsRestart {
     $notBack = @($running | Where-Object { $back -notcontains $_ })
     if ($back.Count) {
         Step-Ok "Restarted $(Join-RiceNameList @($back | ForEach-Object Label)) through 710.ahk, in case $(if ($back.Count -gt 1) { 'their old tasks had started them' } else { 'its old task had started it' })"
-        if ($back.Key -contains 'yasb') { Step-Info 'Chrome, the Claude app and other Chromium apps can pick up an extra title bar when the bar restarts -- focus the app and press SUPER+Ctrl+C to redraw it.' }
     }
     if ($notBack.Count) {
         $nb = Join-RiceNameList @($notBack | ForEach-Object Label)
