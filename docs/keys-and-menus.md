@@ -14,7 +14,7 @@ Throughout the manual, **SUPER** means the Windows key.
 | SUPER+Ctrl+Space | Flow, apps only |
 | SUPER+S | Flow, file search |
 | SUPER+Alt+Space | Main menu: apps, capture, tiling, palette profiles, game mode, reload, quit |
-| SUPER+Esc | Power menu: lock, sleep, restart, shut down... |
+| SUPER+Esc | Power menu: lock, sleep, restart, shut down... It offers only what this PC can do: Sleep on a PC with S1-S3 sleep, Hibernate with hibernation on, Screensaver with one set. Restart and Shut down work like the Start menu's: Windows can sign you back in and lock at the next start, and Shut down uses fast startup when Windows has it on |
 | SUPER+Ctrl+W | Stay awake: keeps the machine and its screen from sleeping until you press it again (a toast says on or off). It stays on through a restart of 710sRice, and only works while 710sRice is running |
 | SUPER+K | This hotkey list |
 | SUPER+Q | Close the window (instead of Windows' search; Win+X stays Windows' own menu) |

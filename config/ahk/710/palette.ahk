@@ -455,8 +455,3 @@ WorkAreaUnderMouse(&wl, &wt, &wr, &wb) {
         }
     }
 }
-
-OpenSysMenu(*) {
-    if !PalClosed('system')
-        PalOpen('system', SysMenuItems, 'System')
-}

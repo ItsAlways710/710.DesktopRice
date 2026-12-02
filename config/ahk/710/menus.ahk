@@ -6,7 +6,7 @@
 ; Tray + main menu (Apps / Capture / Tiling / Game mode)
 ; ============================================================================
 ; Shared {text, action} / {text, sub:[...]} item structure (same shape
-; SysMenuItems above already uses, plus an optional hint -- the palette drills
+; SysMenuItems() builds (system-menu.ahk), plus an optional hint -- the palette drills
 ; into a `sub` array and Esc/Backspace come back, arbitrarily deep). Fed to
 ; TWO different renderers:
 ;   - the real tray icon's right-click, via native A_TrayMenu -- Windows

@@ -16,7 +16,7 @@ MainMenuItems() {
         {text: 'Stay awake ' OnOff(AwakeFlag), hint: 'SUPER+Ctrl+W', action: (*) => ToggleStayAwake()},
         {text: 'Reload stack',             hint: 'SUPER+Shift+R',    action: (*) => ReloadStack()},
         {text: 'Doctor',                                             action: (*) => RunDoctor()},
-        {text: 'System',                   hint: 'SUPER+Esc',        sub: SysMenuItems},
+        {text: 'System',                   hint: 'SUPER+Esc',        sub: SysMenuItems()},
         {text: 'Quit 710sRice',                                      action: (*) => QuitStack()} ]
 }
 

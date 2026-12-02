@@ -172,7 +172,7 @@ inside them (`; ====` banners), reading the parts in place (`ReadScriptText`, `k
 | `apps.ahk` | App launchers: browser, Explorer, web apps, Obsidian, Claude |
 | `palette.ahk` | `PalOpen` and the themed popup every menu uses |
 | `keymap.ahk` | SUPER+K: `ReadScriptText`, `ParseKeymap` (710.ahk with its parts, and user.ahk), `ToggleKeyOverlay` |
-| `system-menu.ahk` | SUPER+Esc, the power / system menu |
+| `system-menu.ahk` | SUPER+Esc, the power / system menu: `SysMenuItems` (built at every open, with Sleep, Hibernate and Screensaver only when this PC can: `CanSleep`, `PowerCaps`), `OpenSysMenu`, `PowerOff` (Restart and Shut down through InitiateShutdownW; `FastStartupOn`, `EnableShutdownPrivilege`) |
 | `terminal.ahk` | SUPER+Return |
 | `flow.ahk` | `ToggleFlow`, `ToggleFlowScoped`; SUPER+Space, SUPER+S |
 | `stay-awake.ahk` | Stay awake |
