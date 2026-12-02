@@ -40,6 +40,9 @@ exe = "upc.exe"                       # Ubisoft Connect
 [[launchers]]
 exe = "rustdesk.exe"                  # remote desktop session — shouldn't be tiled
 
+[[launchers]]
+exe = "WindowsSandboxRemoteSession.exe"   # Windows Sandbox's window, a whole desktop -- winarchy 1162eb7
+
 # --- Small utility windows worth floating -----------------------------------
 [[games]]
 exe = "faceitclient.exe"             # FACEIT client's mini window
