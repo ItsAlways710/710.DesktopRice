@@ -100,9 +100,9 @@
 ; --- Monitors ------------------------------------------------------------------
 #,::Komorebic('cycle-monitor previous')          ; focus previous monitor
 #.::Komorebic('cycle-monitor next')              ; focus next monitor
-#+,::Komorebic('cycle-move-to-monitor previous') ; move to previous monitor
-#+.::Komorebic('cycle-move-to-monitor next')     ; move to next monitor
-#^,::Komorebic('cycle-send-to-monitor previous') ; send to previous monitor
-#^.::Komorebic('cycle-send-to-monitor next')     ; send to next monitor
-#!+,::Komorebic('cycle-move-workspace-to-monitor previous')  ; move workspace to prev monitor
-#!+.::Komorebic('cycle-move-workspace-to-monitor next')      ; move workspace to next monitor
+#+,::MoveToScreen('cycle-move-to-monitor previous') ; move to previous monitor
+#+.::MoveToScreen('cycle-move-to-monitor next')     ; move to next monitor
+#^,::MoveToScreen('cycle-send-to-monitor previous') ; send to previous monitor
+#^.::MoveToScreen('cycle-send-to-monitor next')     ; send to next monitor
+#!+,::MoveToScreen('cycle-move-workspace-to-monitor previous')  ; move workspace to prev monitor
+#!+.::MoveToScreen('cycle-move-workspace-to-monitor next')      ; move workspace to next monitor

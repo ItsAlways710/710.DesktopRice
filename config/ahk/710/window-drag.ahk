@@ -80,7 +80,7 @@ DragMove(hwnd, x0, y0, held) {
         != DllCall('user32\MonitorFromWindow', 'ptr', hwnd, 'uint', 2, 'ptr')) {   ; 2: MONITOR_DEFAULTTONEAREST
         mon := DragKomorebiScreenAt(x, y)
         if (mon >= 0)
-            Komorebic('move-to-monitor ' mon)
+            MoveToScreen('move-to-monitor ' mon)       ; then the retile a new scaling needs (screen-move.ahk)
         return
     }
     t := DllCall('user32\GetAncestor', 'ptr', under, 'uint', 2, 'ptr')

@@ -47,8 +47,10 @@ Komorebic(cmd) {
 ; stops the moment the window shows up. Nothing new in time (slow start, or
 ; Terminal set to open tabs in an existing window) = no move, nothing disturbed.
 ; A launch that throws (a cancelled UAC prompt, for one) = nothing to place.
+; The move goes through MoveToScreen (screen-move.ahk): a window it brings to a
+; screen with other scaling gets the retile that fits it to its tile (his report,
+; 2026-12-02: SUPER+Return opened on the cursor's screen at the wrong size).
 LaunchOnCursorMonitor(target, winCriteria, timeoutMs := 3000) {
-    global KomorebicExe
     Komorebic('focus-monitor-at-cursor')
     mon := QueryKomorebic('query focused-monitor-index')
     before := Map()
@@ -63,7 +65,7 @@ LaunchOnCursorMonitor(target, winCriteria, timeoutMs := 3000) {
             if !before.Has(hwnd) {
                 try WinActivate(hwnd)
                 Sleep(200)
-                Run('"' KomorebicExe '" move-to-monitor ' mon, , 'Hide')
+                MoveToScreen('move-to-monitor ' mon)
                 return
             }
         }
