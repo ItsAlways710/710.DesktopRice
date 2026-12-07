@@ -4,9 +4,10 @@
   every plain run) and the current wallpaper's colours made again (palette: named only -- doctor's
   fix for a stale or missing theme). Both run the wallpaper pipeline, tools\apply-wallust-outputs.ps1
   (wallust, then every palette target: tools\palette\targets\). What uninstall puts back of it in
-  its section 3: the wallpaper, the Windows accent, Flow's theme (Windows Terminal's colours: the
-  terminal component; the lock screen: tools\lib\lockscreen.ps1; the generated palette files:
-  section 9). Doctor's theme lines. Loaded by tools\lib\activation.ps1. Only functions.
+  its section 3: the wallpaper, Flow's theme (the Windows accent: tools\lib\windows-accent.ps1;
+  Windows Terminal's colours: the terminal component; the lock screen: tools\lib\lockscreen.ps1;
+  the generated palette files: section 9). Doctor's theme lines. Loaded by
+  tools\lib\activation.ps1. Only functions.
 #>
 
 # --- install's steps ------------------------------------------------------------------------------
@@ -86,35 +87,13 @@ function Install-PaletteStep {
     }
 }
 
-# --- Restoring theming side effects (wallpaper/accent/Flow) -- uninstall-only ------------
-# The wallpaper/lock-screen restore functions live next to what they revert
-# (Restore-OriginalWallpaper in tools\lib\wallpaper.ps1, Restore-LockScreenPicture in
-# tools\lib\lockscreen.ps1). These two cover the rest of what the theme step and
-# tools\apply-wallust-outputs.ps1 change on a real wallpaper/theme apply, plus Flow
-# Launcher's theme -- both called from uninstall.ps1 (Undo-WindowsAccent, Undo-FlowTheme, below).
+# --- Restoring theming side effects (wallpaper/Flow) -- uninstall-only --------------------
+# The other restore functions live next to what they revert (Restore-OriginalWallpaper in
+# tools\lib\wallpaper.ps1, Restore-LockScreenPicture in tools\lib\lockscreen.ps1,
+# Restore-WindowsAccent in tools\lib\windows-accent.ps1). These cover the wallpaper's line and
+# Flow Launcher's theme -- called from uninstall.ps1 (Undo-Wallpaper, Undo-FlowTheme, below).
 # (Windows Terminal's and Flow's own settings are their components': tools\components\terminal.ps1,
 # flow.ps1.)
-function Restore-WindowsAccent {
-    <# Reverts the accent-color/dark-mode values tools\apply-wallust-outputs.ps1 sets,
-       back to its own 'windows-accent' snapshot (taken there, via a small duplicated
-       inline copy of Save-OriginalState/Get-RegValueSnapshot -- see that script on why it
-       doesn't dot-source the install-side libraries). $null means that script
-       never actually ran on this machine -- safe no-op. #>
-    $snap = Get-OriginalState -Label 'windows-accent'
-    if (-not $snap) { return $false }
-    $personalize = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize'
-    $dwm = 'HKCU:\SOFTWARE\Microsoft\Windows\DWM'
-    Set-RegValueFromSnapshot -Path $personalize -Name 'AppsUseLightTheme' -Snapshot $snap.Personalize_AppsUseLightTheme
-    Set-RegValueFromSnapshot -Path $personalize -Name 'SystemUsesLightTheme' -Snapshot $snap.Personalize_SystemUsesLightTheme
-    Set-RegValueFromSnapshot -Path $personalize -Name 'ColorPrevalence' -Snapshot $snap.Personalize_ColorPrevalence
-    Set-RegValueFromSnapshot -Path $dwm -Name 'ColorPrevalence' -Snapshot $snap.Dwm_ColorPrevalence
-    Set-RegValueFromSnapshot -Path $dwm -Name 'AccentColor' -Snapshot $snap.Dwm_AccentColor
-    Set-RegValueFromSnapshot -Path $dwm -Name 'ColorizationColor' -Snapshot $snap.Dwm_ColorizationColor
-    Send-SettingChangeBroadcast
-    Remove-OriginalState -Label 'windows-accent'
-    return $true
-}
-
 function Restore-FlowTheme {
     <# Undoes the palette pipeline's Flow target (tools\palette\targets\flow.ps1): Flow's selected
        theme goes back to what it was before (the 'flow-theme' snapshot) and our 710sRice.xaml is
@@ -154,13 +133,6 @@ function Undo-Wallpaper {
     # (Restore-OriginalWallpaper, tools\lib\wallpaper.ps1), and a line saying how that went.
     if (Restore-OriginalWallpaper) { Step-Ok 'Desktop wallpaper restored to whatever it was before this repo ever set a default' }
     else { Step-Info 'This repo never actually changed the wallpaper on this machine (already using one of its own) -- nothing to restore.' }
-}
-
-function Undo-WindowsAccent {
-    # uninstall, section 3: the accent colour and light / dark settings as they were (Restore-WindowsAccent),
-    # and a line saying how that went.
-    if (Restore-WindowsAccent) { Step-Ok 'Windows accent color and light/dark-mode settings restored' }
-    else { Step-Info 'tools\apply-wallust-outputs.ps1 never actually ran on this machine -- nothing to restore.' }
 }
 
 function Undo-FlowTheme {

@@ -1,5 +1,7 @@
-# Windows' own accent colour (title bars, Start, the taskbar's highlights) and its dark / light
-# app mode. Ported from winarchy's Set-WinarchyWindowsAppearance / Send-WinarchyColorSetChange.
+# Windows' own accent colour (Start, the taskbar, Quick Settings, Settings, title bars and window
+# borders) and its dark / light app mode. Ported from winarchy's Set-WinarchyWindowsAppearance /
+# Send-WinarchyColorSetChange; where Windows keeps its accent, why Accent color goes to Manual, and
+# the shell's nudge: tools\lib\windows-accent.ps1 (winarchy 9c64a26, b05ba00).
 @{
     Id    = 'windows'
     Label = 'Windows accent'
@@ -10,10 +12,13 @@
     }
     Apply = {
         param($Values, $Theme, $Context)
+        . (Join-Path (Get-PaletteRoot) 'tools\lib\windows-accent.ps1')
         $personalize = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize'
         $dwm = 'HKCU:\SOFTWARE\Microsoft\Windows\DWM'
         # What these were before we ever touched them -- uninstall's Restore-WindowsAccent
-        # (tools\steps\theme.ps1) puts it back. Written once in the life of the install.
+        # (tools\lib\windows-accent.ps1) puts them back. Each written once in the life of the
+        # install: 'windows-accent' at its first theme run, 'windows-accent-system' (Windows' own
+        # accent and Automatic / Manual) at its first one from 2026-12-07 on.
         Save-PaletteOriginalStateOnce -Label 'windows-accent' -Data @{
             Personalize_AppsUseLightTheme    = Get-PaletteRegValueSnapshot -Path $personalize -Name 'AppsUseLightTheme'
             Personalize_SystemUsesLightTheme = Get-PaletteRegValueSnapshot -Path $personalize -Name 'SystemUsesLightTheme'
@@ -22,16 +27,16 @@
             Dwm_AccentColor                  = Get-PaletteRegValueSnapshot -Path $dwm -Name 'AccentColor'
             Dwm_ColorizationColor            = Get-PaletteRegValueSnapshot -Path $dwm -Name 'ColorizationColor'
         }
+        $system = [ordered]@{}
+        foreach ($v in Get-WindowsAccentSystemValues) { $system[$v.Key] = Get-PaletteRegValueSnapshot -Path $v.Path -Name $v.Name }
+        Save-PaletteOriginalStateOnce -Label 'windows-accent-system' -Data $system
         $light = if ($Theme.AppDark) { 0 } else { 1 }
         Set-ItemProperty -Path $personalize -Name 'AppsUseLightTheme' -Value $light -Type DWord
         Set-ItemProperty -Path $personalize -Name 'SystemUsesLightTheme' -Value $light -Type DWord
         Set-ItemProperty -Path $personalize -Name 'ColorPrevalence' -Value 1 -Type DWord
         Set-ItemProperty -Path $dwm -Name 'ColorPrevalence' -Value 1 -Type DWord
-        $rgb = ConvertTo-PaletteRgb -Hex $Values.accent
-        $abgr = (0xFF -shl 24) -bor ($rgb.B -shl 16) -bor ($rgb.G -shl 8) -bor $rgb.R
-        Set-ItemProperty -Path $dwm -Name 'AccentColor' -Value $abgr -Type DWord
-        Set-ItemProperty -Path $dwm -Name 'ColorizationColor' -Value $abgr -Type DWord
+        $note = Set-WindowsAccent -Hex $Values.accent
         Send-PaletteSettingChange
-        @{ Status = 'ok'; Message = "Windows accent ($($Values.accent))$(if (-not $Theme.AppDark) { ', light mode' })" }
+        @{ Status = 'ok'; Message = "Windows accent ($($Values.accent))$(if (-not $Theme.AppDark) { ', light mode' })$note" }
     }
 }

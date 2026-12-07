@@ -19,6 +19,15 @@ screens at boot) read Windows' own copy of that choice, so every wallpaper chang
 copy too; doctor says when it's out of step, and uninstall puts it back as well. A picture you
 pick in Settings stays until your next wallpaper change.
 
+The Windows accent is the palette's too: Start, the taskbar, Quick Settings, Settings and the
+title bars all wear it. For that, every wallpaper change sets Settings > Personalization >
+Colors > **Accent color** to **Manual**, since on **Automatic** Windows picks its own accent from
+the wallpaper and puts it over the palette's. A color you pick there stays until your next
+wallpaper change. To keep Windows' own instead, switch **Windows accent** off in your
+[palette profile](#palette-profiles) (Default can't be changed: **Save as new**), then set Accent
+color back to Automatic; the palette leaves it alone from then on. Uninstall puts your own accent
+and that setting back.
+
 The gallery shows:
 
 - `assets/wallpapers` in this repo, the wallpapers that ship with it.

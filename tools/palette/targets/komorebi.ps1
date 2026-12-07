@@ -11,6 +11,11 @@
         monocle        = @{ Label = 'Monocle border';          Default = 'lighten(accent, 25)' }
         stack          = @{ Label = 'Stack border';            Default = 'darken(accent, 20)' }
         unfocused      = @{ Label = 'Unfocused border';        Default = 'base' }
+        # The last two of komorebi's six window kinds: a floating window while it's in front, and a
+        # locked container while it isn't (in front, a locked one takes the focused or stack
+        # colour). Left unset, they kept komorebi's own pale yellow and dark red.
+        floating       = @{ Label = 'Floating border';         Default = 'accent' }
+        locked         = @{ Label = 'Locked border';           Default = 'alert' }
         tabBackground  = @{ Label = 'Stack tabs';              Default = 'base' }
         tabFocusedText = @{ Label = 'Focused stack tab text';  Default = 'text' }
         tabText        = @{ Label = 'Stack tab text';          Default = 'subtext' }
@@ -26,7 +31,7 @@
         if (-not (Get-Process -Name 'komorebi' -ErrorAction SilentlyContinue)) {
             return @{ Status = 'skipped'; Message = "komorebi isn't running -- borders skipped" }
         }
-        $kinds = [ordered]@{ single = 'focused'; monocle = 'monocle'; stack = 'stack'; unfocused = 'unfocused' }
+        $kinds = [ordered]@{ single = 'focused'; monocle = 'monocle'; stack = 'stack'; unfocused = 'unfocused'; floating = 'floating'; 'unfocused-locked' = 'locked' }
         foreach ($kind in $kinds.Keys) {
             $rgb = ConvertTo-PaletteRgb -Hex $Values[$kinds[$kind]]
             & komorebic.exe border-colour --window-kind $kind $rgb.R $rgb.G $rgb.B 2>$null | Out-Null
