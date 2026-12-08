@@ -17,6 +17,9 @@
 - **Widgets button still on the taskbar?** Windows won't let a script hide it. Turn it off
   in Settings > Personalization > Taskbar.
 - **Changed a wallpaper variable?** Restart the bar: `710sRice reload bar`.
+- **The Claude desktop app's window border keeps the old accent after a wallpaper change?**
+  The app colors its own border with the accent it read when it started, and as a packaged
+  (MSIX) app it never hears of a change after that. Quit it from the tray and start it again.
 - **Mod Organizer 2 can't start its tools (Error 5) when it was opened from the bar, Flow or
   a ShareX action?** Those three have to be started by AutoHotkey (710.ahk), which is how the
   rice starts them: whatever a Scheduled Task starts runs inside a job that won't let a program
