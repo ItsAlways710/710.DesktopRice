@@ -18,14 +18,11 @@ New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 # in every 710.DesktopRice log writer (plan doc, open item 20).
 if ((Test-Path $log) -and (Get-Item $log).Length -gt 1MB) { Move-Item $log "$log.old" -Force -ErrorAction SilentlyContinue }
 
-Add-Type -Namespace Win710 -Name FgAhk -MemberDefinition @'
-[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
-'@
-
-function Test-ForegroundReady {
-    [bool]((Get-Process explorer -ErrorAction SilentlyContinue) -and `
-           ([Win710.FgAhk]::GetForegroundWindow() -ne [System.IntPtr]::Zero))
-}
+# Test-DesktopReady -- what the wait below waits for: explorer running and its taskbar up.
+# Until 2026-12-12 it was a foreground window, which a desktop nobody has clicked on never
+# has: on BFFS this script sat out its whole 2-minute budget at sign-in, again and again
+# (tools\lib\desktop-ready.ps1).
+. (Join-Path $PSScriptRoot '..\tools\lib\desktop-ready.ps1')
 
 function Write-Log([string]$m) {
     "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m | Out-File -FilePath $log -Append -Encoding utf8
@@ -88,7 +85,7 @@ while ((Get-Date) -lt $overallDeadline) {
     if (Test-AhkRunning) { Write-Log '710.ahk running; done.'; exit 0 }
     $attempt++
 
-    while ((Get-Date) -lt $overallDeadline -and -not (Test-ForegroundReady)) { Start-Sleep -Milliseconds 500 }
+    while ((Get-Date) -lt $overallDeadline -and -not (Test-DesktopReady)) { Start-Sleep -Milliseconds 500 }
 
     Write-Log "attempt ${attempt}: launching $exeName"
     try {

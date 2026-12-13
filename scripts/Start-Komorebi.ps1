@@ -7,6 +7,9 @@
 #   b) "failed call to AllowSetForegroundWindow after 5 retries" (komorebi's main.rs:219):
 #      komorebi starts before the session has a real foreground window yet. Typical on a
 #      fast unlock: the LogonTrigger fires before the desktop has settled.
+#      The wait before each attempt has been for the desktop itself since 2026-12-12
+#      (tools\lib\desktop-ready.ps1), not for a foreground window: a desktop nobody has
+#      clicked on has none, and BFFS sat on a bare one for 2 minutes at sign-in.
 # No-op if komorebi is already running.
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -24,13 +27,17 @@ New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 # in every 710.DesktopRice log writer (plan doc, open item 20).
 if ((Test-Path $log) -and (Get-Item $log).Length -gt 1MB) { Move-Item $log "$log.old" -Force -ErrorAction SilentlyContinue }
 
-# P/Invoke to detect a real foreground window and lower the lock timeout. Without this,
-# komorebi's own AllowSetForegroundWindow call is refused while the desktop hasn't settled.
+# P/Invoke to lower the foreground lock timeout and tap Alt (Reset-ForegroundLock). Without
+# them, komorebi's own AllowSetForegroundWindow call can be refused while the desktop hasn't
+# settled. (Its GetForegroundWindow went on 2026-12-12, with the wait that used it.)
 Add-Type -Namespace Win710 -Name Fg -MemberDefinition @'
-[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
 [DllImport("user32.dll", SetLastError=true)] public static extern bool SystemParametersInfo(uint a, uint b, System.IntPtr c, uint d);
 [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, System.UIntPtr extra);
 '@
+
+# Test-DesktopReady -- what both waits below wait for: explorer running and its taskbar up.
+# Shared with Start-Ahk.ps1 and Start-Yasb.ps1.
+. (Join-Path $root 'tools\lib\desktop-ready.ps1')
 
 function Reset-ForegroundLock {
     # Synthesizes an Alt tap (down/up). Windows releases the foreground lock when the
@@ -39,11 +46,6 @@ function Reset-ForegroundLock {
     # komorebi cuts out after 5 retries (main.rs:219) for the whole budget below.
     [Win710.Fg]::keybd_event(0x12, 0, 0, [System.UIntPtr]::Zero)        # VK_MENU down
     [Win710.Fg]::keybd_event(0x12, 0, 0x2, [System.UIntPtr]::Zero)      # VK_MENU up (KEYEVENTF_KEYUP)
-}
-
-function Test-ForegroundReady {
-    [bool]((Get-Process explorer -ErrorAction SilentlyContinue) -and `
-           ([Win710.Fg]::GetForegroundWindow() -ne [System.IntPtr]::Zero))
 }
 
 function Write-Log([string]$m) {
@@ -134,11 +136,13 @@ foreach ($stale in @('game-mode.flag', 'game-mode-floated')) {
 
 $overallDeadline = (Get-Date).AddMinutes(5)
 
-# 1) Wait for a real foreground (explorer + a non-zero foreground window), not just explorer.
-while ((Get-Date) -lt $overallDeadline -and -not (Test-ForegroundReady)) { Start-Sleep -Milliseconds 500 }
+# 1) Wait for the desktop (Test-DesktopReady: explorer running and its taskbar up), not just
+#    explorer.exe -- and not for a foreground window any more, which a desktop nobody has
+#    clicked on never has (tools\lib\desktop-ready.ps1 has BFFS's story).
+while ((Get-Date) -lt $overallDeadline -and -not (Test-DesktopReady)) { Start-Sleep -Milliseconds 500 }
 Start-Sleep -Seconds 2
 
-# 2) Time-budgeted attempts: re-wait for foreground each round, lower the lock timeout,
+# 2) Time-budgeted attempts: re-wait for the desktop each round, lower the lock timeout,
 #    launch hidden, and check it survives >8s. Retries until $overallDeadline, not just a
 #    handful of seconds.
 $attempt = 0
@@ -146,7 +150,7 @@ while ((Get-Date) -lt $overallDeadline) {
     if (Test-KomorebiRunning) { Write-Log 'komorebi alive; done.'; exit 0 }
     $attempt++
 
-    while ((Get-Date) -lt $overallDeadline -and -not (Test-ForegroundReady)) { Start-Sleep -Milliseconds 500 }
+    while ((Get-Date) -lt $overallDeadline -and -not (Test-DesktopReady)) { Start-Sleep -Milliseconds 500 }
     [Win710.Fg]::SystemParametersInfo(0x2001, 0, [System.IntPtr]::Zero, 0x3) | Out-Null
     Reset-ForegroundLock
 

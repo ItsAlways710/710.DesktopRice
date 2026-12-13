@@ -68,14 +68,9 @@ New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 # in every 710.DesktopRice log writer (plan doc, open item 20).
 if ((Test-Path $log) -and (Get-Item $log).Length -gt 1MB) { Move-Item $log "$log.old" -Force -ErrorAction SilentlyContinue }
 
-Add-Type -Namespace Win710 -Name FgYasb -MemberDefinition @'
-[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
-'@
-
-function Test-ForegroundReady {
-    [bool]((Get-Process explorer -ErrorAction SilentlyContinue) -and `
-           ([Win710.FgYasb]::GetForegroundWindow() -ne [System.IntPtr]::Zero))
-}
+# Test-DesktopReady -- what the wait below waits for: explorer running and its taskbar up, not
+# a foreground window (until 2026-12-12; tools\lib\desktop-ready.ps1 says why).
+. (Join-Path $PSScriptRoot '..\tools\lib\desktop-ready.ps1')
 
 function Write-Log([string]$m) {
     "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m | Out-File -FilePath $log -Append -Encoding utf8
@@ -144,7 +139,7 @@ while ((Get-Date) -lt $overallDeadline) {
     if (Test-YasbRunning) { Write-Log 'YASB alive; done.'; exit 0 }
     $attempt++
 
-    while ((Get-Date) -lt $overallDeadline -and -not (Test-ForegroundReady)) { Start-Sleep -Milliseconds 500 }
+    while ((Get-Date) -lt $overallDeadline -and -not (Test-DesktopReady)) { Start-Sleep -Milliseconds 500 }
 
     Write-Log "attempt ${attempt}: launching yasbc start"
     try { Invoke-Hidden -FilePath $YasbExe -Arguments 'start' }

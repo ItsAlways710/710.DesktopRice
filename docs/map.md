@@ -34,7 +34,7 @@ adds a module or adds a check updates this file in the same commit.
 | `install.ps1` | Install: its switches, the step order, the closing lines; each fixed step's body is in its module (`tools\steps\<step>.ps1`). It runs from a git clone only (`Test-RiceInstallClone`, `tools\lib\clone.ps1`), and the dispatcher asks the same before its UAC prompt | `clone.ps1` (its first line: the clone check), `steps.ps1` (and with it `components.ps1`), `activation.ps1` |
 | `uninstall.ps1` | Uninstall: stop, revert, remove, in a fixed order | `activation.ps1` |
 | `scripts\Start-All.ps1` / `Stop-All.ps1` | `710sRice start` / `stop` (and SUPER+Ctrl+R through 710.ahk) | `activation.ps1` |
-| `scripts\Start-Komorebi.ps1`, `Start-Ahk.ps1`, `Start-Yasb.ps1` | What komorebi's and 710.ahk's tasks run (through `tools\lib\run-hidden.vbs`); `Start-Yasb.ps1` is what 710.ahk runs for the bar | `Start-Komorebi.ps1`: `tools\lib\games.ps1` (its games check), runs `tools\scrolling-rule.ps1 -AfterStart` last; `Start-Ahk.ps1`: `tools\lib\ahk-load.ps1` (it checks 710.ahk loads first); `Start-Yasb.ps1`: `tools\lib\bluetooth.ps1` |
+| `scripts\Start-Komorebi.ps1`, `Start-Ahk.ps1`, `Start-Yasb.ps1` | What komorebi's and 710.ahk's tasks run (through `tools\lib\run-hidden.vbs`); `Start-Yasb.ps1` is what 710.ahk runs for the bar | `Start-Komorebi.ps1`: `tools\lib\games.ps1` (its games check), runs `tools\scrolling-rule.ps1 -AfterStart` last; `Start-Ahk.ps1`: `tools\lib\ahk-load.ps1` (it checks 710.ahk loads first); `Start-Yasb.ps1`: `tools\lib\bluetooth.ps1`; all three: `tools\lib\desktop-ready.ps1` (the desktop they wait for) |
 | `scripts\Set-LockScreen.ps1` | Sets your lock-screen picture (Windows PowerShell 5.1: WinRT) | — |
 | `tools\reload-stack.ps1` | SUPER+Shift+R (710.ahk's ReloadStack) and `reload bar` | — |
 | `tools\apply-wallust-outputs.ps1` | The wallpaper pipeline: wallust, then every palette target | `tools\lib\lockscreen.ps1`, `tools\lib\palette.ps1` |
@@ -108,6 +108,7 @@ report lines carry; repair runs the step named on an `[XX]` line (`Step`) or the
 | `tools\lib\ahk-load.ps1` | Will 710.ahk load? AutoHotkey's own check (`/Validate`): `Test-AhkScriptLoads`, `Format-AhkLoadError`, `Get-AhkLoadFix`; doctor's 710.ahk line when it won't load (`Get-DoctorAhkWontLoad`). Also dot-sourced by `scripts\Start-Ahk.ps1` (Windows PowerShell 5.1) |
 | `tools\lib\shortcuts.ps1` | `Save-RiceShortcut`, `Read-RiceShortcut`, `Get-StartMenuProgramsDir` |
 | `tools\lib\explorer.ps1` | Explorer's one restart (`Restart-Explorer`, `Wait-ExplorerRunning`, `Test-ExplorerShell`) and the tray icons kept around it (`Backup-` / `Restore-TrayIconPromotions`) |
+| `tools\lib\desktop-ready.ps1` | Is the desktop up? `Test-DesktopReady`: explorer is running and its taskbar exists (the same check as `Test-ExplorerShell`). Dot-sourced by the three `scripts\Start-*.ps1` launchers (Windows PowerShell 5.1) |
 | `tools\lib\fonts.ps1` | `Get-NerdFontFace`: the JetBrainsMono Nerd Font's face name, as Windows has it registered |
 | `tools\lib\fulltime.ps1` | Full time's Windows settings (taskbar auto-hide, the hardening, the Startup delay): saved, applied, put back; install -Activate's save and windows step; doctor's `windows` line |
 | `tools\lib\stack.ps1` | The stack's starts and stops (see Pieces) and doctor's Stack group |
